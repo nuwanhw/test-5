@@ -1,0 +1,76 @@
+---
+alwaysApply: true
+---
+# Cursor AI Rules: FastAPI + MongoDB + GitHub + Render
+
+RULE: Generate FastAPI REST API
+DESCRIPTION: Detailed FastAPI REST API with MongoDB integration. JSON objects should be saved as-is, without using Pydantic models. The entity/collection name will be provided dynamically through the request.
+
+INPUTS:
+  - API_NAME: FastAPIMongoAPI
+  - DATABASE: MongoDB Atlas
+  - USE_MODELS: false
+  - ENTITY_DYNAMIC: true
+  - GIT_REPO: git@github.com:your-username/test-3.git
+  - DESCRIPTION: >
+      API will have 4 endpoints: 
+        1. GET_ALL: Fetch all documents from the specified entity/collection.
+        2. GET_BY_ID: Fetch a single document by its MongoDB ObjectId.
+        3. SAVE_NEW: Save a new JSON object exactly as received in the request body.
+        4. UPDATE: Update an existing document by its ObjectId with JSON fields provided in the request.
+  - ENDPOINTS:
+      - GET_ALL: /{entity}
+      - GET_BY_ID: /{entity}/{item_id}
+      - SAVE_NEW: /{entity}
+      - UPDATE: /{entity}/{item_id}
+  - SERIALIZATION: Convert MongoDB ObjectId to string in responses.
+  - REQUEST_BODY: Accept any JSON object without enforcing a schema.
+  - RESPONSE: Return the saved or updated document including its ObjectId as string.
+
+OUTPUT:
+  FILES:
+    - main.py
+    - requirements.txt
+    - README.md
+    - .gitignore
+  INSTRUCTIONS:
+    - main.py: 
+        - Implement FastAPI REST API with the specified endpoints.
+        - Use `pymongo` to connect to MongoDB.
+        - Hardcode the MongoDB URI and database name at the top of the file:
+          ```python
+          MONGODB_URI = "mongodb+srv://nuwanwp:zXi15ByhNUNFEOOD@cluster0.gjas8wj.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
+          MONGODB_DB = "fastapi_mongo_api"
+          ```
+        - Ensure all collections are accessed dynamically via `{entity}` from the route.
+        - Convert ObjectId to string when returning responses.
+        - Include startup logic compatible with Render:
+          ```python
+          import os, uvicorn
+          if __name__ == "__main__":
+              port = int(os.environ.get("PORT", 8000))
+              uvicorn.run("main:app", host="0.0.0.0", port=port)
+          ```
+    - requirements.txt: Include all necessary dependencies:
+        - fastapi
+        - uvicorn
+        - pymongo
+        - dnspython
+    - README.md: 
+        - Document how to run locally with `python main.py`.
+        - Document Render deployment:
+          - Push code to GitHub repo `test-3`.
+          - Connect repo to Render and create a Web Service.
+          - Set **Start Command** as:
+            ```
+            uvicorn main:app --host 0.0.0.0 --port $PORT
+            ```
+    - .gitignore: Exclude __pycache__, .env, and virtual environment directories.
+
+POST_GENERATION:
+  - steps:
+      - Initialize git repo if not exists: `git init`
+      - Add remote: `git remote add origin git@github.com:your-username/test-3.git`
+      - Stage files: `git add .`
+      - Commit: `git commit -m "Initial FastAPI + MongoDB commit"`
+      - Push: `git branch -M main && git push -u origin main`

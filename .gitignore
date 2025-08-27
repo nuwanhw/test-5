@@ -1,0 +1,15 @@
+__pycache__/
+.env
+env/
+venv/
+.venv/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+pip-wheel-metadata/
+dist/
+build/
+
